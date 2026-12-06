@@ -233,6 +233,102 @@
       font-family: 'Noto Sans KR', sans-serif;
     }
     .leaflet-popup-tip { background: #fdfaf3; }
+
+    /* Cinematic Region-Entry Motion Graphics */
+    #motion-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #motion-overlay.active {
+      opacity: 1;
+    }
+    .cinema-bar-top, .cinema-bar-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: linear-gradient(to bottom, rgba(20, 15, 11, 0.32), transparent);
+      transform: scaleY(0);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cinema-bar-top { top: 0; transform-origin: top; }
+    .cinema-bar-bottom {
+      bottom: 0;
+      transform-origin: bottom;
+      background: linear-gradient(to top, rgba(20, 15, 11, 0.32), transparent);
+    }
+    #motion-overlay.active .cinema-bar-top,
+    #motion-overlay.active .cinema-bar-bottom {
+      transform: scaleY(1);
+    }
+    .mg-reticle {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      opacity: 0;
+    }
+    #motion-overlay.active .mg-reticle {
+      animation: mgReticleAnim 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes mgReticleAnim {
+      0%   { opacity: 0; transform: scale(1.65) rotate(-28deg); }
+      22%  { opacity: 0.85; transform: scale(1.0) rotate(0deg); }
+      72%  { opacity: 0.65; transform: scale(0.96) rotate(10deg); }
+      100% { opacity: 0; transform: scale(0.88) rotate(18deg); }
+    }
+    .mg-ring-draw {
+      stroke-dasharray: 290;
+      stroke-dashoffset: 290;
+    }
+    #motion-overlay.active .mg-ring-draw {
+      animation: mgStrokeDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes mgStrokeDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    .mg-title-card {
+      position: relative;
+      text-align: center;
+      padding: 16px 32px;
+      border-radius: 14px;
+      background: radial-gradient(ellipse at center, rgba(253, 250, 243, 0.88) 0%, rgba(253, 250, 243, 0.55) 68%, transparent 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+    }
+    body.night-theme .mg-title-card {
+      background: radial-gradient(ellipse at center, rgba(22, 18, 15, 0.88) 0%, rgba(22, 18, 15, 0.55) 68%, transparent 100%);
+    }
+    #motion-overlay.active .mg-title-card {
+      animation: mgCardReveal 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes mgCardReveal {
+      0%   { opacity: 0; transform: translateY(18px) scale(0.95); }
+      18%  { opacity: 1; transform: translateY(0) scale(1); }
+      78%  { opacity: 1; transform: translateY(-2px) scale(1); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    }
+    .mg-divider-line {
+      height: 1.5px;
+      width: 140px;
+      margin: 8px auto;
+      background: linear-gradient(90deg, transparent, #b0833a, #943022, #b0833a, transparent);
+      transform: scaleX(0);
+    }
+    #motion-overlay.active .mg-divider-line {
+      animation: mgLineGrow 0.9s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes mgLineGrow {
+      to { transform: scaleX(1); }
+    }
   </style>
 </head>
 <body>
@@ -305,6 +401,27 @@
     <section id="pane-3d">
       <div id="canvas-container" aria-label="성경지도 3D 지형 뷰어"></div>
       <div id="labels-layer"></div>
+
+      <!-- Cinematic Region-Entry Motion Graphics HUD -->
+      <div id="motion-overlay" aria-hidden="true">
+        <div class="cinema-bar-top"></div>
+        <div class="cinema-bar-bottom"></div>
+        <svg class="mg-reticle" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#b0833a" stroke-width="0.9" class="mg-ring-draw"/>
+          <circle cx="60" cy="60" r="36" fill="none" stroke="#943022" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.75"/>
+          <line x1="60" y1="6" x2="60" y2="18" stroke="#943022" stroke-width="1.2"/>
+          <line x1="60" y1="102" x2="60" y2="114" stroke="#943022" stroke-width="1.2"/>
+          <line x1="6" y1="60" x2="18" y2="60" stroke="#943022" stroke-width="1.2"/>
+          <line x1="102" y1="60" x2="114" y2="60" stroke="#943022" stroke-width="1.2"/>
+        </svg>
+        <div class="mg-title-card">
+          <p id="mg-kicker" class="font-display-en text-[11px] font-bold uppercase text-[#943022] tracking-[0.22em]"></p>
+          <h2 id="mg-title" class="font-serif-kr text-2xl sm:text-3xl font-bold ink-text mt-1 tracking-tight"></h2>
+          <div class="mg-divider-line"></div>
+          <p id="mg-subtitle" class="text-xs font-medium muted-text"></p>
+          <div id="mg-telemetry" class="mt-1.5 flex items-center justify-center gap-3 text-[10px] font-semibold tracking-wider text-[#b0833a]"></div>
+        </div>
+      </div>
 
       <!-- Live Rotating Antique Compass Rose + Subtle Status Stamp -->
       <div class="absolute bottom-4 left-4 z-20 flex items-end gap-3 pointer-events-none">
@@ -413,6 +530,10 @@
         <label class="flex items-center gap-1.5 cursor-pointer">
           <input id="toggle-rotate" type="checkbox" class="accent-[#9b3628]" />
           자동 회전
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input id="toggle-motion" type="checkbox" checked class="accent-[#9b3628]" />
+          모션 연출
         </label>
       </div>
     </div>
@@ -1375,6 +1496,7 @@
       showLabels: true,
       showBorders: true,
       autoRotate: false,
+      motionGraphics: true,
       nightMode: false,
       selectedSiteId: null,
       searchQuery: '',
@@ -1446,11 +1568,159 @@
       desiredPhi: CAMERA_PRESETS.world.phi
     };
 
+    // Cinematic Parabolic Flight Animation State
+    const flightAnim = {
+      active: false,
+      startTime: 0,
+      duration: 1.45,
+      startTarget: new THREE.Vector3(),
+      endTarget: new THREE.Vector3(),
+      startRadius: 76,
+      endRadius: 19,
+      peakBoost: 14,
+      startTheta: 0,
+      endTheta: 0,
+      startPhi: 0.84,
+      endPhi: 0.72
+    };
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function startCinematicFlight(endTarget, endRadius, endTheta, endPhi, duration = 1.4) {
+      if (!state.motionGraphics) {
+        flightAnim.active = false;
+        camState.desiredTarget.copy(endTarget);
+        camState.desiredRadius = endRadius;
+        camState.desiredTheta = endTheta;
+        camState.desiredPhi = endPhi;
+        return;
+      }
+      flightAnim.active = true;
+      flightAnim.startTime = performance.now();
+      flightAnim.duration = duration;
+      flightAnim.startTarget.copy(camState.target);
+      flightAnim.endTarget.copy(endTarget);
+      flightAnim.startRadius = camState.radius;
+      flightAnim.endRadius = endRadius;
+      const dist = flightAnim.startTarget.distanceTo(flightAnim.endTarget);
+      flightAnim.peakBoost = Math.min(22, Math.max(4, dist * 0.32));
+      flightAnim.startTheta = camState.theta;
+      flightAnim.endTheta = endTheta;
+      flightAnim.startPhi = camState.phi;
+      flightAnim.endPhi = endPhi;
+
+      camState.desiredTarget.copy(endTarget);
+      camState.desiredRadius = endRadius;
+      camState.desiredTheta = endTheta;
+      camState.desiredPhi = endPhi;
+    }
+
+    // 3D Topographic Shockwave Rings on Region Entry
+    const shockwavesRoot = new THREE.Group();
+    scene.add(shockwavesRoot);
+    const activeShockwaves = [];
+
+    function spawnRegionShockwaves(x, y, z, colorHex) {
+      if (!state.motionGraphics) return;
+      for (let i = 0; i < 3; i++) {
+        const geo = new THREE.RingGeometry(0.4, 0.65, 48);
+        geo.rotateX(-Math.PI / 2);
+        const mat = new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.85,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(x, y + 0.14 + i * 0.03, z);
+        shockwavesRoot.add(mesh);
+        activeShockwaves.push({
+          mesh,
+          startTime: performance.now() + i * 210,
+          duration: 1650,
+          maxScale: 9.5 + i * 2.5
+        });
+      }
+    }
+
+    function updateShockwaves() {
+      const now = performance.now();
+      for (let i = activeShockwaves.length - 1; i >= 0; i--) {
+        const sw = activeShockwaves[i];
+        const elapsed = now - sw.startTime;
+        if (elapsed < 0) {
+          sw.mesh.visible = false;
+          continue;
+        }
+        sw.mesh.visible = true;
+        const p = elapsed / sw.duration;
+        if (p >= 1) {
+          shockwavesRoot.remove(sw.mesh);
+          sw.mesh.geometry.dispose();
+          sw.mesh.material.dispose();
+          activeShockwaves.splice(i, 1);
+          continue;
+        }
+        const eased = 1 - Math.pow(1 - p, 3);
+        const s = 0.5 + eased * sw.maxScale;
+        sw.mesh.scale.set(s, s, 1);
+        sw.mesh.material.opacity = (1 - p) * 0.82;
+      }
+    }
+
+    // Motion-Graphic Title Overlay Controller
+    let motionTimer = null;
+    function playRegionMotionGraphic(kicker, title, subtitle, telemetryItems) {
+      if (!state.motionGraphics || state.mapMode === 'modern') return;
+      const overlay = document.getElementById('motion-overlay');
+      if (!overlay) return;
+
+      if (motionTimer) clearTimeout(motionTimer);
+      overlay.classList.remove('active');
+      void overlay.offsetWidth; // restart CSS keyframe animations cleanly
+
+      document.getElementById('mg-kicker').textContent = kicker;
+      document.getElementById('mg-title').textContent = title;
+      document.getElementById('mg-subtitle').textContent = subtitle;
+      document.getElementById('mg-telemetry').innerHTML = telemetryItems
+        .map((item) => `<span>${item}</span>`)
+        .join('<span style="opacity:0.4">·</span>');
+
+      overlay.classList.add('active');
+      motionTimer = setTimeout(() => {
+        overlay.classList.remove('active');
+      }, 2450);
+    }
+
+    const PRESET_MOTION_META = {
+      world:  { kicker: 'BIBLICAL WORLD · OVERVIEW', title: '성경의 땅 전체', subtitle: '로마에서 갈대아 우르까지 · 지중해와 비옥한 초승달 지대', telemetry: ['28개 성경 지명', '5대 성경 여정', '38°E 동서 파노라마'] },
+      israel: { kicker: 'PROMISED LAND · CANAAN', title: '이스라엘 · 가나안', subtitle: '갈릴리 호수에서 예루살렘 · 사해 지구대까지', telemetry: ['헐몬산 +2,814m', '예루살렘 +765m', '사해 -417m'] },
+      exodus: { kicker: 'SINAI & WILDERNESS · EXODUS', title: '출애굽 · 시내반도', subtitle: '이집트 고센에서 시내산 · 느보산 · 여리고까지', telemetry: ['출애굽 여정', '시내산 +2,285m', '느보산 +808m'] },
+      paul:   { kicker: 'MEDITERRANEAN · APOSTLE PAUL', title: '지중해 · 바울 선교지', subtitle: '수리아 안디옥에서 에베소 · 그리스 · 로마까지', telemetry: ['소아시아 · 마게도냐', '아가야 · 멜리데', '로마 제국 수도'] }
+    };
+
     function updateCameraFromSpherical() {
-      camState.target.lerp(camState.desiredTarget, 0.09);
-      camState.radius += (camState.desiredRadius - camState.radius) * 0.095;
-      camState.theta += (camState.desiredTheta - camState.theta) * 0.095;
-      camState.phi += (camState.desiredPhi - camState.phi) * 0.095;
+      if (flightAnim.active) {
+        const elapsed = (performance.now() - flightAnim.startTime) / 1000;
+        const rawT = Math.min(1, elapsed / flightAnim.duration);
+        const t = easeInOutCubic(rawT);
+
+        camState.target.lerpVectors(flightAnim.startTarget, flightAnim.endTarget, t);
+        const arcLift = Math.sin(rawT * Math.PI) * flightAnim.peakBoost;
+        camState.radius = flightAnim.startRadius + (flightAnim.endRadius - flightAnim.startRadius) * t + arcLift;
+        camState.theta = flightAnim.startTheta + (flightAnim.endTheta - flightAnim.startTheta) * t;
+        camState.phi = flightAnim.startPhi + (flightAnim.endPhi - flightAnim.startPhi) * t - Math.sin(rawT * Math.PI) * 0.08;
+
+        if (rawT >= 1) flightAnim.active = false;
+      } else {
+        camState.target.lerp(camState.desiredTarget, 0.09);
+        camState.radius += (camState.desiredRadius - camState.radius) * 0.095;
+        camState.theta += (camState.desiredTheta - camState.theta) * 0.095;
+        camState.phi += (camState.desiredPhi - camState.phi) * 0.095;
+      }
 
       const sinPhi = Math.sin(camState.phi);
       camera.position.set(
@@ -1461,26 +1731,42 @@
       camera.lookAt(camState.target);
     }
 
-    function flyToPreset(presetKey) {
+    function flyToPreset(presetKey, withMotion = true) {
       const p = CAMERA_PRESETS[presetKey];
       if (!p) return;
-      camState.desiredTarget.copy(p.target);
-      camState.desiredRadius = p.radius;
-      camState.desiredTheta = p.theta;
-      camState.desiredPhi = p.phi;
+      startCinematicFlight(p.target, p.radius, p.theta, p.phi, 1.35);
+      if (withMotion && PRESET_MOTION_META[presetKey]) {
+        const m = PRESET_MOTION_META[presetKey];
+        playRegionMotionGraphic(m.kicker, m.title, m.subtitle, m.telemetry);
+        spawnRegionShockwaves(p.target.x, 0.35, p.target.z, 0xb0833a);
+      }
       if (modernMap) {
-        modernMap.flyTo(p.mapCenter, p.mapZoom, { duration: 1.0 });
+        modernMap.flyTo(p.mapCenter, p.mapZoom, { duration: 1.1 });
       }
     }
 
-    function flyToSite(site, zoomRadius = 19) {
+    function flyToSite(site, zoomRadius = 18.5) {
       const pos = geoToWorld(site.lat, site.lng);
       const y = getSiteElevationY(site);
-      camState.desiredTarget.set(pos.x, Math.max(0.2, y), pos.z);
-      camState.desiredRadius = zoomRadius;
-      camState.desiredPhi = 0.72;
+      const targetVec = new THREE.Vector3(pos.x, Math.max(0.2, y), pos.z);
+      const sweepTheta = camState.theta + (pos.x > camState.target.x ? -0.22 : 0.22);
+      startCinematicFlight(targetVec, zoomRadius, sweepTheta, 0.68, 1.35);
+
+      const era = ERA_META[site.era];
+      spawnRegionShockwaves(pos.x, Math.max(0.15, y), pos.z, era.hex);
+      playRegionMotionGraphic(
+        `${era.label} · ${site.en.toUpperCase()}`,
+        site.name,
+        site.modern.place,
+        [
+          `${site.lat.toFixed(2)}°N ${site.lng.toFixed(2)}°E`,
+          `해발 ${site.elevM >= 0 ? '+' : ''}${site.elevM}m`,
+          site.verse.split('—')[0].trim()
+        ]
+      );
+
       if (modernMap) {
-        modernMap.flyTo([site.lat, site.lng], 9, { duration: 1.0 });
+        modernMap.flyTo([site.lat, site.lng], 9, { duration: 1.15 });
       }
     }
 
@@ -1492,6 +1778,7 @@
     renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
     renderer.domElement.addEventListener('pointerdown', (e) => {
       isDragging = true;
+      flightAnim.active = false;
       dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
       prevPointer = { x: e.clientX, y: e.clientY };
       pointerDownPos = { x: e.clientX, y: e.clientY };
@@ -2629,6 +2916,7 @@
       }
     });
     document.getElementById('toggle-rotate').addEventListener('change', (e) => { state.autoRotate = e.target.checked; });
+    document.getElementById('toggle-motion').addEventListener('change', (e) => { state.motionGraphics = e.target.checked; });
 
     document.getElementById('btn-tour').addEventListener('click', startTour);
     document.getElementById('btn-tour-prev').addEventListener('click', () => stepTour(state.tourIndex - 1));
@@ -2686,6 +2974,7 @@
 
       if (state.autoRotate && !isDragging) camState.desiredTheta += 0.0024;
       updateCameraFromSpherical();
+      updateShockwaves();
 
       const compassSvg = document.getElementById('compass-svg');
       if (compassSvg) {
